@@ -1,0 +1,26 @@
+name: Specification change
+description: Propose a change to how the record or its rules work
+title: "Change: "
+labels: ["spec change"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What does not work today, and for whom?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: The proposal
+      description: What should change, in SPEC.md terms.
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Existing readers and publishers
+      description: How does this affect software that already implements version 1?
+    validations:
+      required: true

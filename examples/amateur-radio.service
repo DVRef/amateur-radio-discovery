@@ -1,0 +1,31 @@
+<?xml version="1.0" standalone='no'?>
+<!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+<!--
+  An _amateur-radio._udp record for Avahi: one RF channel of one station.
+  Edit the name and the TXT records, then copy this file to
+  /etc/avahi/services/ : Avahi publishes it at once, and again whenever
+  the file changes. Leave out any TXT record whose value is not known.
+-->
+<service-group>
+  <!-- For people: UTF-8, any language -->
+  <name>MW0MWZ Shack DMR</name>
+  <service>
+    <type>_amateur-radio._udp</type>
+    <!-- One subtype per mode in "modes", and one for the role -->
+    <subtype>_dmr._sub._amateur-radio._udp</subtype>
+    <subtype>_hotspot._sub._amateur-radio._udp</subtype>
+    <!-- 0: nothing to connect to -->
+    <port>0</port>
+    <!-- txtvers must be first -->
+    <txt-record>txtvers=1</txt-record>
+    <txt-record>role=hotspot</txt-record>
+    <txt-record>call=MW0MWZ</txt-record>
+    <txt-record>modes=dmr</txt-record>
+    <txt-record>id=2345678</txt-record>
+    <txt-record>rf=on</txt-record>
+    <txt-record>rx=438800000</txt-record>
+    <txt-record>tx=438800000</txt-record>
+    <txt-record>dmrcc=1</txt-record>
+    <txt-record>dmrts=2</txt-record>
+  </service>
+</service-group>

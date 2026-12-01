@@ -1,0 +1,44 @@
+name: New token
+description: Propose a new mode, role or access key
+title: "New token: "
+labels: ["new token"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind?
+      options:
+        - Mode
+        - Role
+        - Access key
+        - Other TXT key
+    validations:
+      required: true
+  - type: input
+    id: token
+    attributes:
+      label: Token or key
+      description: Lower-case ASCII; at most 9 characters for a key.
+      placeholder: e.g. tetra
+    validations:
+      required: true
+  - type: textarea
+    id: meaning
+    attributes:
+      label: What it means
+      description: Its meaning, and its values and ranges.
+    validations:
+      required: true
+  - type: textarea
+    id: users
+    attributes:
+      label: Who uses it
+      description: Which modes, radios, networks or software need it.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example record
+      render: text
+      placeholder: txtvers=1 role=hotspot call=MW0MWZ modes=...
