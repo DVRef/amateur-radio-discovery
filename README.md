@@ -75,6 +75,7 @@ Publishing takes one file on any Linux system with Avahi. [examples/amateur-radi
 | Software | Status |
 | --- | --- |
 | [Pi-Star](https://www.pistar.uk) | In progress |
+| [WSPD Palisade](https://wpsd.radio) | In progress |
 
 Implementing it? Open a pull request to add your project here.
 
