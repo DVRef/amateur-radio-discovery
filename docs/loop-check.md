@@ -34,7 +34,7 @@ flowchart TD
     w3(["The one that <b>started first</b> stays on"])
     w4(["The <b>highest</b> <code>mac</code> stays on"])
     w5(["The <b>highest</b> instance name stays on"])
-    held(["The other publishes <code>rf=held</code> and <code>heldby</code>,<br/>and checks again when the winner changes or leaves"])
+    held(["The other publishes <code>rf=held</code> and <code>heldby</code>,<br/>and checks again when the winner changes, leaves<br/>or stops answering"])
 
     start --> state
     state -- "No: held, off or fault" --> clear
@@ -107,6 +107,8 @@ Steps 2 and 3 only count when both stations publish the key and the times are mo
 To compare times, turn the seconds into moments when the record arrives: joined at = time received − `joined`, started at = time received − `up`.
 
 The station that gives way publishes `rf=held`, with `heldby` naming the station it gave way to, tells its user which station it gave way to, and checks again when that station changes or leaves.
+
+A station that loses power sends no goodbye, so the held station does not wait for one: it asks for the winner's record at least once a minute, and when two asks at least 10 seconds apart go unanswered, it treats the winner as gone. A dead winner frees the stations it held within about 90 seconds.
 
 ## Going on air
 

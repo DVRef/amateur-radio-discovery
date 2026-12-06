@@ -158,6 +158,7 @@ An access key is published only for a mode in `modes`, and only when the value i
 - A publisher MUST keep `rf`, `rx`, `tx`, `modes` and the access keys accurate: other stations act on them.
 - When any of them changes, the publisher MUST announce the new TXT record at once, as RFC 6762 section 8.4 describes.
 - When the station's radio stops, `rf` becomes `held`, `off` or `fault`, whichever says why. The instance stays until the software stops, which sends goodbye packets (TTL 0, RFC 6762 section 10.1).
+- A station with RF SHOULD publish its PTR, SRV and TXT records with a TTL of 120 seconds, rather than the 4500 seconds RFC 6762 section 10 suggests, where its mDNS software allows it. A station that loses power sends no goodbye, and with the longer TTL its record stays in other stations' caches for 75 minutes.
 - A station on several networks publishes on each of them.
 
 ### Reading
@@ -165,6 +166,7 @@ An access key is published only for a mode in `modes`, and only when the value i
 - One instance seen on several interfaces is one station.
 - mDNS gateways and reflectors can relay records between networks, so a record says nothing about distance. A reader MUST treat every station it hears as possibly within RF range.
 - A record that expires without a goodbye means the station has gone, or the network path to it has.
+- **A held station checks that the winner is still there.** A station held by another MUST query for the winner's record at least once a minute. When two queries at least 10 seconds apart get no answer, it treats the winner as gone, as RFC 6762 section 10.5 describes, whatever the record's TTL, and runs the check again. A winner that loses power then frees the stations it held within about 90 seconds, not 75 minutes.
 
 ### Loop and overlap check
 
@@ -207,7 +209,7 @@ When two stations would loop, exactly one stays on the air. Both run these steps
 
 Steps 2 and 3 decide only when both stations publish the key and the two times are more than 10 seconds apart; otherwise the next step decides. Step 4 decides only when both publish `mac`.
 
-The station that gives way publishes `rf=held` and `heldby`, tells its user which station it gave way to, and checks again when that station's record changes or goes. A station that is already on the air and loses a tie-break, for instance to a station that joined earlier and was off until now, goes off the air.
+The station that gives way publishes `rf=held` and `heldby`, tells its user which station it gave way to, and checks again when that station's record changes, goes or stops answering ([reading](#reading)). It never stays held by a station it can no longer hear. A station that is already on the air and loses a tie-break, for instance to a station that joined earlier and was off until now, goes off the air.
 
 ### Going on air
 
