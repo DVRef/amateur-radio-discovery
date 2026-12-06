@@ -107,6 +107,8 @@ A station that gave way on some of its modes only stays `rf=on`, and lists the m
 
 **`up`, `joined` and `mac`** decide which of two stations gives way ([section 5](#tie-break)). `joined` and `mac` belong to the network interface the record is sent on, so a station on Wi-Fi and Ethernet sends each network its own values.
 
+**`joined`** counts from when the interface first had an address on this network. It carries on counting through a DHCP renewal, a new address on the same network, a Wi-Fi roam between access points of the same network, and a link that drops and comes back within 60 seconds. It starts again from 0 when the interface comes up on another network (another Wi-Fi network name, or another default gateway), or after the link has been down for more than 60 seconds. Otherwise a renewal or a roam would make the house hotspot look newer than a car hotspot that has just arrived.
+
 `up`, `joined` and `rfsince` are counted at the moment the record is sent. A reader turns them into points in time when the record arrives: started at (time received − `up`), joined at (time received − `joined`). Publishers send the current values whenever the record is sent, and need not announce just because the seconds have moved on. A publisher that cannot keep them current, such as a fixed service file, leaves them out.
 
 **`logins`.** A comma-separated list, one entry per network login, each `mode/network/id/age`:
