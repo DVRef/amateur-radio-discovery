@@ -41,7 +41,7 @@
    }
   },
   {
-   "name": "Different colour codes: RF overlap",
+   "name": "Different Colour Codes: RF overlap",
    "a": {
     "name": "MW0MWZ Shack DMR",
     "txtvers": "1",
@@ -108,7 +108,7 @@
    }
   },
   {
-   "name": "Unknown colour code counts as the same",
+   "name": "Unknown Colour Code counts as the same",
    "a": {
     "name": "MW0MWZ Shack DMR",
     "txtvers": "1",

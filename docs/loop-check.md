@@ -85,12 +85,12 @@ On the overlapping frequency, take the modes both stations work, and ask whether
 
 | Mode | Decoded when |
 | --- | --- |
-| DMR | Same colour code (`dmrcc`) |
+| DMR | Same Colour Code (`dmrcc`) |
 | NXDN | Same RAN (`nxdnran`), or either is 0 |
 | P25 | Same NAC (`p25nac`) |
 | D-STAR, YSF, M17, FM and the rest | Always |
 
-A missing access key counts as the same: when in doubt, assume it can loop. Timeslots don't matter: DMR on the same frequency and colour code can loop whichever slots the two stations use.
+A missing access key counts as the same: when in doubt, assume it can loop. Timeslots don't matter: DMR on the same frequency and Colour Code can loop whichever slots the two stations use.
 
 ## Step 3: what is it?
 
@@ -140,7 +140,7 @@ All frequencies in MHz. [test-vectors/loop-check.json](../test-vectors/loop-chec
 | DMR CC1, simplex 438.800 | DMR CC1, simplex 438.800 | Loop |
 | DMR CC1, simplex 438.800 | DMR CC2, simplex 438.800 | RF overlap: CC2 is not decoded by a CC1 receiver |
 | DMR CC1, simplex 438.800 | YSF, simplex 438.800 | RF overlap: no mode in common |
-| DMR CC1, simplex 438.800 | DMR, no `dmrcc`, simplex 438.800 | Loop: an unknown colour code counts as the same |
+| DMR CC1, simplex 438.800 | DMR, no `dmrcc`, simplex 438.800 | Loop: an unknown Colour Code counts as the same |
 | DMR CC1, simplex 438.800 | DMR CC1, simplex 438.825 | Clear: 25 kHz apart |
 | DMR CC1, simplex 438.800 | DMR CC1, simplex 438.805 | Loop: 5 kHz apart |
 | DMR CC1, duplex rx 430.875 / tx 438.475 | DMR CC1, simplex 430.875 | Loop: their transmitter is on your receiver. If you are the repeater, you stay on |
@@ -149,7 +149,7 @@ All frequencies in MHz. [test-vectors/loop-check.json](../test-vectors/loop-chec
 
 ## The car comes home
 
-The house hotspot started an hour ago, and joined the Wi-Fi as it did. The car hotspot has been running for 3 hours on mobile data, and has just joined the Wi-Fi. Both are on the air, on the same frequency and colour code: a loop.
+The house hotspot started an hour ago, and joined the Wi-Fi as it did. The car hotspot has been running for 3 hours on mobile data, and has just joined the Wi-Fi. Both are on the air, on the same frequency and Colour Code: a loop.
 
 1. Neither is a repeater: no decision.
 2. Both are `rf=on`: no decision.
@@ -163,7 +163,7 @@ Through the tree, as the car hotspot sees it:
 | --- | --- | --- |
 | Is their `rf` on or starting? | Yes | The house hotspot is `rf=on` |
 | Is a `tx` within 12.5 kHz of the other's `rx`? | Yes | Both are on 438.800 |
-| Would that receiver decode a mode on it? | Yes | DMR on both, both colour code 1 |
+| Would that receiver decode a mode on it? | Yes | DMR on both, both Colour Code 1 |
 | Is the other station on the link? | Yes | The house hotspot's address is on the house network |
 | Loop | | One must give way |
 | 1. Exactly one of them a repeater? | No | Both are hotspots |

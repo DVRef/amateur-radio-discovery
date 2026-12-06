@@ -144,7 +144,7 @@ Tokens are lower-case ASCII letters and digits. New tokens and keys are added by
 | Token | Mode | Access keys |
 | --- | --- | --- |
 | `dstar` | D-STAR | `dstarmod`: module, `A` to `Z` |
-| `dmr` | DMR | `dmrcc`: colour code, `0` to `15`; `dmrts`: timeslots on air, `1`, `2` or `1,2` |
+| `dmr` | DMR | `dmrcc`: Colour Code, `0` to `15`; `dmrts`: timeslots on air, `1`, `2` or `1,2` |
 | `ysf` | System Fusion (C4FM) | None defined |
 | `p25` | P25 Phase 1 | `p25nac`: NAC, 3 hex digits, e.g. `293` |
 | `nxdn` | NXDN | `nxdnran`: RAN, `0` to `63` |
@@ -195,7 +195,7 @@ Only stations with `rf=on` or `rf=starting` count, and only the modes in `modes`
 | `p25` | `p25nac` is the same |
 | Every other mode | Always |
 
-A missing access key counts as the same: when in doubt, it can loop. `dmrts` plays no part: two DMR stations on the same frequency and colour code can loop whatever timeslots they use.
+A missing access key counts as the same: when in doubt, it can loop. `dmrts` plays no part: two DMR stations on the same frequency and Colour Code can loop whatever timeslots they use.
 
 Each station checks both directions: its transmit frequencies on the other's receive frequency, and the other's transmit frequencies on its own. The worst case found decides:
 
@@ -325,7 +325,7 @@ TXT:       txtvers=1 role=hotspot call=MW0MWZ modes=dmr id=2345678
            dmrts=2 up=10800 joined=45 mac=dca6320c88e1
 ```
 
-**A DMR and System Fusion hotspot that gave way on DMR only**, to a DMR-only hotspot on the same frequency and colour code, and keeps System Fusion on the air:
+**A DMR and System Fusion hotspot that gave way on DMR only**, to a DMR-only hotspot on the same frequency and Colour Code, and keeps System Fusion on the air:
 
 ```
 Instance:  M0ABC Shack DMR._amateur-radio._udp.local.
