@@ -113,7 +113,7 @@ The record stays whatever the state, so readers still see the station. A station
 - `id`: the ID logged in with
 - `age`: seconds since that login came up
 
-Two stations logged in to the same network with the same ID clash. Whichever logged in later (the smaller `age`) is the one that SHOULD change. When the list would push the record over its limits, the oldest logins are left out first.
+Two stations logged in to the same network with the same ID clash, wherever they are: this check is not limited to the link. Whichever logged in later (the smaller `age`) is the one that SHOULD change. When the list would push the record over its limits, the oldest logins are left out first.
 
 ## 4. Registries
 
@@ -164,7 +164,8 @@ An access key is published only for a mode in `modes`, and only when the value i
 ### Reading
 
 - One instance seen on several interfaces is one station.
-- mDNS gateways and reflectors can relay records between networks, so a record says nothing about distance. A reader MUST treat every station it hears as possibly within RF range.
+- mDNS gateways, reflectors and VPNs can relay records between networks, so a record alone says nothing about distance. A station is **on the link** when at least one address of its SRV host (an IPv4 address, or an IPv6 address other than link-local) is within a prefix of the interface its record arrived on. Any other station was relayed.
+- A reader shows every station it hears, relayed or not, but acts only on stations on the link ([loop and overlap check](#loop-and-overlap-check)). A club's network or VPN that relays mDNS can carry hundreds of stations, many of them on the same popular hotspot frequencies and many kilometres away.
 - A record that expires without a goodbye means the station has gone, or the network path to it has.
 - **A held station checks that the winner is still there.** A station held by another MUST query for the winner's record at least once a minute. When two queries at least 10 seconds apart get no answer, it treats the winner as gone, as RFC 6762 section 10.5 describes, whatever the record's TTL, and runs the check again. A winner that loses power then frees the stations it held within about 90 seconds, not 75 minutes.
 
@@ -191,23 +192,28 @@ Each station checks both directions: its transmit frequencies on the other's rec
 
 | Case | Condition | Result |
 | --- | --- | --- |
-| Loop | A transmit frequency overlaps a receive frequency, and a mode on it is heard. | One station MUST stay off the air ([tie-break](#tie-break)). |
+| Loop | A transmit frequency overlaps a receive frequency, and a mode on it is heard. | One station MUST stay off the air ([tie-break](#tie-break)), with the exceptions below. |
 | RF overlap | A transmit frequency overlaps a receive frequency, but no mode on it is heard. | Warn the user. |
 | Paging clash | Two transmit frequencies overlap, and one of them carries `pocsag`. | Warn the user. |
 
-A loop cannot be dismissed by the user: the stations would loop. An RF overlap or a paging clash warning MAY be dismissed.
+A loop with a station that was relayed ([reading](#reading)) is a warning, not a hold: the station tells its user, and stays on the air. Its user MAY choose to act on that station as if it were on the link.
+
+A repeater serves other people, and taking it off the air is the bigger harm. By default, a repeater that loses a tie-break warns its user and stays on the air; giving way by itself is its user's choice. A hotspot or radio always gives way to a repeater (tie-break step 1).
+
+A loop cannot be dismissed as a whole: the stations would loop. The user MAY ignore one particular station, named by `call` and `mac`, such as one they know is out of RF range; the check then leaves that station out until the user takes it back. An RF overlap or a paging clash warning MAY be dismissed.
 
 ### Tie-break
 
 When two stations would loop, exactly one stays on the air. Both run these steps on the same records, so both reach the same answer. The first step that tells them apart decides:
 
-1. **On the air wins.** A station with `rf=on` stays on; one with `rf=starting` stays off.
-2. **Joined first wins.** The station that joined the network earlier stays on. This comes first: a station arriving on the network, such as a car hotspot joining the house Wi-Fi, gives way to the one already there, however long it has been running.
-3. **Started first wins.** The station that started earlier (the larger `up`) stays on.
-4. **Highest MAC wins.** The station with the higher `mac`, compared as 12 hex digits, stays on.
-5. **Highest instance name wins.** Compared byte by byte. Instance names are unique on a network, so this step always decides.
+1. **A repeater wins.** A station with `role=repeater` stays on; a station with any other role gives way to it.
+2. **On the air wins.** A station with `rf=on` stays on; one with `rf=starting` stays off.
+3. **Joined first wins.** The station that joined the network earlier stays on. This comes first: a station arriving on the network, such as a car hotspot joining the house Wi-Fi, gives way to the one already there, however long it has been running.
+4. **Started first wins.** The station that started earlier (the larger `up`) stays on.
+5. **Highest MAC wins.** The station with the higher `mac`, compared as 12 hex digits, stays on.
+6. **Highest instance name wins.** Compared byte by byte. Instance names are unique on a network, so this step always decides.
 
-Steps 2 and 3 decide only when both stations publish the key and the two times are more than 10 seconds apart; otherwise the next step decides. Step 4 decides only when both publish `mac`.
+Steps 3 and 4 decide only when both stations publish the key and the two times are more than 10 seconds apart; otherwise the next step decides. Step 5 decides only when both publish `mac`.
 
 The station that gives way publishes `rf=held` and `heldby`, tells its user which station it gave way to, and checks again when that station's record changes, goes or stops answering ([reading](#reading)). It never stays held by a station it can no longer hear. A station that is already on the air and loses a tie-break, for instance to a station that joined earlier and was off until now, goes off the air.
 
@@ -241,7 +247,7 @@ The specification is written in English. Translations are welcome; the English t
 mDNS has no authentication: anyone on the network can publish any record. The record is advice, never authority.
 
 - A reader MUST NOT grant access, change configuration or trust a host because of a record.
-- A forged record can at most keep a station off the air, take one off, or make it warn its user. The check fails safe: it can stop a transmitter, never start one.
+- A forged record can at most keep a station off the air, take one off, or make it warn its user. The check fails safe: it can stop a transmitter, never start one. Only a sender on the same link can do even that by default, and never to a repeater unless its user chose it ([section 5](#loop-and-overlap-check)).
 - Readers MUST check every value: lengths, ranges and tokens. A value out of range is treated as unknown.
 
 **Privacy.** Callsign, ID and frequencies are already public on the air. `mac` is already visible to every device on the same local network; it is used only as the last tie-break, and MUST be the address of the interface the record is sent on. Location is not public, so `loc` is optional, at most 6 characters (a square of about 5 by 2.5 km), and SHOULD be off unless the user turns it on. Serial numbers, other interfaces' addresses and network passwords never go in the record.
