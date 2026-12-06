@@ -90,7 +90,7 @@ On the overlapping frequency, take the modes both stations work, and ask whether
 | P25 | Same NAC (`p25nac`) |
 | D-STAR, YSF, M17, FM and the rest | Always |
 
-A missing access key counts as the same: when in doubt, assume it can loop.
+A missing access key counts as the same: when in doubt, assume it can loop. Timeslots don't matter: DMR on the same frequency and colour code can loop whichever slots the two stations use.
 
 ## Step 3: what is it?
 

@@ -195,7 +195,7 @@ Only stations with `rf=on` or `rf=starting` count, and only the modes in `modes`
 | `p25` | `p25nac` is the same |
 | Every other mode | Always |
 
-A missing access key counts as the same: when in doubt, it can loop.
+A missing access key counts as the same: when in doubt, it can loop. `dmrts` plays no part: two DMR stations on the same frequency and colour code can loop whatever timeslots they use.
 
 Each station checks both directions: its transmit frequencies on the other's receive frequency, and the other's transmit frequencies on its own. The worst case found decides:
 
@@ -224,7 +224,9 @@ When two stations would loop, exactly one stays on the air. Both run these steps
 
 Steps 3 and 4 decide only when both stations publish the key and the two times are more than 10 seconds apart; otherwise the next step decides. Step 5 decides only when both publish `mac`.
 
-The station that gives way takes off the air only the modes that loop: those heard on the overlapping frequency, in either direction. When that is every mode it works, it publishes `rf=held`; otherwise it stays `rf=on` and lists them in `heldmodes`. A DMR and System Fusion hotspot next to a DMR-only one keeps System Fusion on the air. Either way, it publishes `heldby`, tells its user which station it gave way to, and checks again when that station's record changes, goes or stops answering ([reading](#reading)). It never stays held by a station it can no longer hear. A station that is already on the air and loses a tie-break, for instance to a station that joined earlier and was off until now, goes off the air.
+The station that gives way takes off the air only the modes that loop: those heard on the overlapping frequency, in either direction. When that is every mode it works, it publishes `rf=held`; otherwise it stays `rf=on` and lists them in `heldmodes`. A DMR and System Fusion hotspot next to a DMR-only one keeps System Fusion on the air. Either way, it publishes `heldby`, tells its user which station it gave way to, and checks again when that station's record changes, goes or stops answering ([reading](#reading)). It never stays held by a station it can no longer hear.
+
+So that two stations do not keep swapping, a station that gave way stays off the air on those modes for at least 30 seconds, even if the winner goes sooner, and comes back through `rf=starting` ([going on air](#going-on-air)). A station that is already on the air and loses a tie-break, for instance to a station that joined earlier and was off until now, goes off the air.
 
 ### Going on air
 
@@ -259,7 +261,7 @@ mDNS has no authentication: anyone on the network can publish any record. The re
 - A forged record can at most keep a station off the air, take one off, or make it warn its user. The check fails safe: it can stop a transmitter, never start one. Only a sender on the same link can do even that by default, and never to a repeater unless its user chose it ([section 5](#loop-and-overlap-check)).
 - Readers MUST check every value: lengths, ranges and tokens. A value out of range is treated as unknown.
 
-**Privacy.** Callsign, ID and frequencies are already public on the air. `mac` is already visible to every device on the same local network; it is used only as the last tie-break, and MUST be the address of the interface the record is sent on. Location is not public, so `loc` is optional, at most 6 characters (a square of about 5 by 2.5 km), and SHOULD be off unless the user turns it on. Serial numbers, other interfaces' addresses and network passwords never go in the record.
+**Privacy.** Callsign, ID and frequencies are already public on the air. `mac` is already visible to every device on the same local network; it is used only as the last tie-break, and MUST be the address of the interface the record is sent on. Location is not public, so `loc` is optional, at most 6 characters (a square of about 5 by 2.5 km), and SHOULD be off unless the user turns it on. A publisher SHOULD let its user leave out `sw`, which tells everyone on the network which software version runs and so which known flaws it has, and `logins`. Serial numbers, other interfaces' addresses and network passwords never go in the record.
 
 ## 8. Vendor records alongside
 
@@ -279,6 +281,24 @@ TXT:       txtvers=1 role=hotspot call=MW0MWZ modes=dmr,ysf id=2345678
            sw=Pi-Star/2026.12.01.2 rf=on rx=438800000 tx=438800000
            dmrcc=1 dmrts=2 logins=dmr/BM/234567801/7200,dmr/TGIF/234567801/7180
            up=86400 joined=86380 mac=b827eb12a4f0
+```
+
+**A dual-radio hotspot**: two RF channels on one host, so two instances, each with its own frequencies and modes:
+
+```
+Instance:  G4XYZ Loft DMR._amateur-radio._udp.local.
+Subtypes:  _dmr, _hotspot
+SRV:       0 0 0 g4xyz-loft.local.
+TXT:       txtvers=1 role=hotspot call=G4XYZ modes=dmr id=2350001 rf=on
+           rx=438612500 tx=438612500 dmrcc=1 dmrts=2 up=3600 joined=3590
+           mac=b827eb3399c1
+
+Instance:  G4XYZ Loft M17._amateur-radio._udp.local.
+Subtypes:  _m17, _hotspot
+SRV:       0 0 0 g4xyz-loft.local.
+TXT:       txtvers=1 role=hotspot call=G4XYZ modes=m17 rf=on
+           rx=433475000 tx=433475000 m17can=0 up=3600 joined=3590
+           mac=b827eb3399c1
 ```
 
 **A duplex repeater** working D-STAR, DMR and FM, with CTCSS access on FM:
@@ -353,4 +373,4 @@ These are open for discussion in the [issues](https://github.com/MW0MWZ/amateur-
 - Whether `m17` receivers decode only their own `m17can`; until confirmed, M17 is always heard.
 - Whether a `p25` receiver set to accept any NAC (`F7E`) should be published, so it counts as hearing every NAC.
 - One 12.5 kHz spacing for every mode, or a channel width per mode (6.25 kHz for D-STAR and NXDN, wider for FM).
-- Whether `ysf` and `dpmr` need access keys (YSF DG-ID squelch, dPMR colour code).
+- Whether `dpmr` needs an access key (dPMR colour code). `ysf` needs none: a receiver that squelches on DG-ID still counts as hearing every DG-ID, so YSF is always heard, which errs on the safe side.
