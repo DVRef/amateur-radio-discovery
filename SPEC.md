@@ -172,6 +172,10 @@ An access key is published only for a mode in `modes`, and only when the value i
 - A record that expires without a goodbye means the station has gone, or the network path to it has.
 - **A held station checks that the winner is still there.** A station held by another MUST query for the winner's record at least once a minute. When two queries at least 10 seconds apart get no answer, it treats the winner as gone, as RFC 6762 section 10.5 describes, whatever the record's TTL, and runs the check again. A winner that loses power then frees the stations it held within about 90 seconds, not 75 minutes.
 
+### What the check cannot see
+
+The check works only between stations that publish this record, on a network that carries multicast. Many do not: guest networks that keep devices apart, some mesh Wi-Fi systems, a phone's mobile hotspot. Hearing no records means "unknown", never "clear": a reader MUST NOT tell its user that a frequency is clear because it heard no stations.
+
 ### Loop and overlap check
 
 RECOMMENDED for every station with RF. [docs/loop-check.md](docs/loop-check.md) draws it as a decision tree and explains it with worked examples. The check uses only what is in the records, so every station that follows it reaches the same answer.
@@ -223,7 +227,7 @@ The station that gives way takes off the air only the modes that loop: those hea
 ### Going on air
 
 1. Publish the record with `rf=starting`.
-2. Listen for neighbours' records for at least 5 seconds.
+2. Query for `_amateur-radio._udp.local.`, again 1 second later, and collect the answers and any other records heard for at least 5 seconds. Stations answer a query at once; waiting only for their own announcements can miss a station that announced before this one was listening.
 3. Run the loop check against every station heard.
 4. No loop, or the tie-break says stay on: publish `rf=on` and transmit. Otherwise publish `rf=held` and `heldby`.
 5. Run the check again whenever a neighbour's record arrives, changes or goes, and whenever the station's own frequencies, modes or access keys change.
@@ -344,7 +348,6 @@ The app has no `rf`, `rx` or `tx`: its `modes` says which networks it talks, and
 These are open for discussion in the [issues](https://github.com/MW0MWZ/amateur-radio-discovery/issues):
 
 - Who registers the name with IANA.
-- Whether 5 seconds is long enough to listen with `rf=starting` before the check.
 - Whether `m17` receivers decode only their own `m17can`; until confirmed, M17 is always heard.
 - Whether a `p25` receiver set to accept any NAC (`F7E`) should be published, so it counts as hearing every NAC.
 - One 12.5 kHz spacing for every mode, or a channel width per mode (6.25 kHz for D-STAR and NXDN, wider for FM).

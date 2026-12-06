@@ -126,7 +126,7 @@ A station that loses power sends no goodbye, so the held station does not wait f
 ## Going on air
 
 1. Publish `rf=starting`.
-2. Listen for at least 5 seconds.
+2. Ask for every station's record (an mDNS query), ask again a second later, and listen for at least 5 seconds.
 3. Run the check against every station heard.
 4. If clear, or the tie-break says stay on, publish `rf=on` and transmit. Otherwise publish `rf=held` and `heldby`.
 5. Run the check again whenever a neighbour arrives, changes or leaves, or your own settings change.
@@ -174,6 +174,10 @@ Through the tree, as the car hotspot sees it:
 The house hotspot walks the same tree with the same records, reaches the same answer, and stays on.
 
 Uptime alone would have picked the wrong one: the car hotspot has been running longer.
+
+## What it cannot see
+
+The check works only between stations that publish a record, on a network that passes multicast. Guest Wi-Fi that keeps devices apart, some mesh systems and a phone's hotspot pass none. So hearing nobody means "don't know", not "all clear": never tell the user a frequency is clear because no station was heard.
 
 ## Why it fails safe
 
