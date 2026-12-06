@@ -133,7 +133,7 @@ A station that loses power sends no goodbye, so the held station does not wait f
 
 ## Examples
 
-All frequencies in MHz.
+All frequencies in MHz. [test-vectors/loop-check.json](../test-vectors/loop-check.json) has these and more as test cases, with the answer each station must reach; [examples/loopcheck.py](../examples/loopcheck.py) checks itself against them.
 
 | You | Them | Result |
 | --- | --- | --- |
@@ -143,7 +143,7 @@ All frequencies in MHz.
 | DMR CC1, simplex 438.800 | DMR, no `dmrcc`, simplex 438.800 | Loop: an unknown colour code counts as the same |
 | DMR CC1, simplex 438.800 | DMR CC1, simplex 438.825 | Clear: 25 kHz apart |
 | DMR CC1, simplex 438.800 | DMR CC1, simplex 438.805 | Loop: 5 kHz apart |
-| DMR CC1, duplex rx 430.875 / tx 438.475 | DMR CC1, simplex 430.875 | Loop: their transmitter is on your receiver |
+| DMR CC1, duplex rx 430.875 / tx 438.475 | DMR CC1, simplex 430.875 | Loop: their transmitter is on your receiver. If you are the repeater, you stay on |
 | DMR CC1, simplex 438.800 | DMR CC1, `rf=off` | Clear: their radio is off |
 | DMR CC1, simplex 438.800 | DMR CC1, `rf=held` | Clear: they have already given way |
 

@@ -180,7 +180,7 @@ The check works only between stations that publish this record, on a network tha
 
 ### Loop and overlap check
 
-RECOMMENDED for every station with RF. [docs/loop-check.md](docs/loop-check.md) draws it as a decision tree and explains it with worked examples. The check uses only what is in the records, so every station that follows it reaches the same answer.
+RECOMMENDED for every station with RF. [docs/loop-check.md](docs/loop-check.md) draws it as a decision tree and explains it with worked examples. The check uses only what is in the records, so every station that follows it reaches the same answer. [test-vectors/loop-check.json](test-vectors/loop-check.json) holds cases every implementation SHOULD pass, and [examples/loopcheck.py](examples/loopcheck.py) is a reference implementation that passes them.
 
 Only stations with `rf=on` or `rf=starting` count, and only the modes in `modes` that are not in `heldmodes`; below, "every mode" means those. A station's transmit frequencies are `tx`, carrying every mode except `pocsag`, and `pocsagtx` when it is set, carrying `pocsag`. Its receive frequency is `rx`, receiving every mode except `pocsag`. A station whose only mode is `pocsag` receives nothing.
 
