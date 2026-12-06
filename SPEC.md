@@ -77,7 +77,8 @@ The TXT record carries the station's details as `key=value` strings, one per str
 | `sw` | No | Software and version, as `name/version` | `sw=Pi-Star/2026.12.01.2` |
 | `rf` | With RF | The radio's state: `starting`, `on`, `held`, `off` or `fault` (below) | `rf=on` |
 | `rfsince` | No | Seconds since `rf` last changed | `rfsince=120` |
-| `heldby` | With `rf=held` | The station it gave way to, as `call/mac` (`mac` left out when not known) | `heldby=MW0MWZ/b827eb12a4f0` |
+| `heldmodes` | With modes held | The modes taken off the air by the loop check while the others stay on ([section 5](#tie-break)) | `heldmodes=dmr` |
+| `heldby` | With `rf=held` or `heldmodes` | The stations it gave way to, each as `call/mac` (`mac` left out when not known), comma-separated | `heldby=MW0MWZ/b827eb12a4f0` |
 | `rx` | With RF | Receive frequency, integer Hz | `rx=439475000` |
 | `tx` | With RF | Transmit frequency, integer Hz; the same as `rx` for simplex | `tx=430475000` |
 | Access keys | Per mode | Each mode's access details ([section 4](#4-registries)) | `dmrcc=1` |
@@ -96,11 +97,13 @@ The TXT record carries the station's details as `key=value` strings, one per str
 | --- | --- | --- |
 | `starting` | About to go on the air, checking its neighbours first ([section 5](#going-on-air)) | Not yet, but counts in others' checks |
 | `on` | On the air | Yes |
-| `held` | Off the air because the loop check made it give way; `heldby` names the station | No |
+| `held` | Off the air because the loop check made it give way on every mode; `heldby` names the station | No |
 | `off` | Off the air by choice: turned off by its user, or not configured for RF | No |
 | `fault` | Meant to be on the air but cannot be: the modem or radio is missing or not responding | No |
 
-The record stays whatever the state, so readers still see the station. A station that is `held`, `off` or `fault` takes no part in others' loop checks. `rfsince`, counted like `up` (below), tells how long the station has been in its state, so readers can spot one that keeps changing.
+The record stays whatever the state, so readers still see the station. A station that is `held`, `off` or `fault` takes no part in others' loop checks.
+
+A station that gave way on some of its modes only stays `rf=on`, and lists the modes it took off the air in `heldmodes`. It neither transmits nor receives them, so they take no part in others' loop checks; `modes` still lists every mode the channel is set up for. `rfsince`, counted like `up` (below), tells how long the station has been in its state, so readers can spot one that keeps changing.
 
 **`up`, `joined` and `mac`** decide which of two stations gives way ([section 5](#tie-break)). `joined` and `mac` belong to the network interface the record is sent on, so a station on Wi-Fi and Ethernet sends each network its own values.
 
@@ -173,7 +176,7 @@ An access key is published only for a mode in `modes`, and only when the value i
 
 RECOMMENDED for every station with RF. [docs/loop-check.md](docs/loop-check.md) draws it as a decision tree and explains it with worked examples. The check uses only what is in the records, so every station that follows it reaches the same answer.
 
-Only stations with `rf=on` or `rf=starting` count. A station's transmit frequencies are `tx`, carrying every mode in `modes` except `pocsag`, and `pocsagtx` when it is set, carrying `pocsag`. Its receive frequency is `rx`, receiving every mode except `pocsag`. A station whose only mode is `pocsag` receives nothing.
+Only stations with `rf=on` or `rf=starting` count, and only the modes in `modes` that are not in `heldmodes`; below, "every mode" means those. A station's transmit frequencies are `tx`, carrying every mode except `pocsag`, and `pocsagtx` when it is set, carrying `pocsag`. Its receive frequency is `rx`, receiving every mode except `pocsag`. A station whose only mode is `pocsag` receives nothing.
 
 **Overlap.** Two frequencies overlap when they are less than 12.5 kHz apart.
 
@@ -215,7 +218,7 @@ When two stations would loop, exactly one stays on the air. Both run these steps
 
 Steps 3 and 4 decide only when both stations publish the key and the two times are more than 10 seconds apart; otherwise the next step decides. Step 5 decides only when both publish `mac`.
 
-The station that gives way publishes `rf=held` and `heldby`, tells its user which station it gave way to, and checks again when that station's record changes, goes or stops answering ([reading](#reading)). It never stays held by a station it can no longer hear. A station that is already on the air and loses a tie-break, for instance to a station that joined earlier and was off until now, goes off the air.
+The station that gives way takes off the air only the modes that loop: those heard on the overlapping frequency, in either direction. When that is every mode it works, it publishes `rf=held`; otherwise it stays `rf=on` and lists them in `heldmodes`. A DMR and System Fusion hotspot next to a DMR-only one keeps System Fusion on the air. Either way, it publishes `heldby`, tells its user which station it gave way to, and checks again when that station's record changes, goes or stops answering ([reading](#reading)). It never stays held by a station it can no longer hear. A station that is already on the air and loses a tie-break, for instance to a station that joined earlier and was off until now, goes off the air.
 
 ### Going on air
 
@@ -296,6 +299,19 @@ TXT:       txtvers=1 role=hotspot call=MW0MWZ modes=dmr id=2345678
            dmrts=2 up=10800 joined=45 mac=dca6320c88e1
 ```
 
+**A DMR and System Fusion hotspot that gave way on DMR only**, to a DMR-only hotspot on the same frequency and colour code, and keeps System Fusion on the air:
+
+```
+Instance:  M0ABC Shack DMR._amateur-radio._udp.local.
+Subtypes:  _dmr, _ysf, _hotspot
+SRV:       0 0 0 m0abc-shack.local.
+TXT:       txtvers=1 role=hotspot call=M0ABC modes=dmr,ysf id=2351234
+           rf=on heldmodes=dmr heldby=G4XYZ/b827eb3399c1 rx=438800000
+           tx=438800000 dmrcc=1 dmrts=2 up=7200 joined=30 mac=dca6320d1e22
+```
+
+Its System Fusion still lands on the other hotspot's receiver, which does not decode it: an RF overlap, which both warn about.
+
 **A phone app** with no RF:
 
 ```
@@ -319,7 +335,7 @@ The app has no `rf`, `rx` or `tx`: its `modes` says which networks it talks, and
 | Port | None |
 | Description | Amateur radio station discovery |
 | Reference | This specification |
-| Defined TXT keys | `txtvers`, `role`, `call`, `modes`, `id`, `sw`, `rf`, `rfsince`, `heldby`, `rx`, `tx`, `logins`, `up`, `joined`, `mac`, `loc`, `api`, and the access keys of section 4 |
+| Defined TXT keys | `txtvers`, `role`, `call`, `modes`, `id`, `sw`, `rf`, `rfsince`, `heldmodes`, `heldby`, `rx`, `tx`, `logins`, `up`, `joined`, `mac`, `loc`, `api`, and the access keys of section 4 |
 
 **Versioning.** `txtvers` changes only when a change would mislead an earlier reader. New keys, mode tokens and role tokens do not change it: earlier readers ignore what they do not know. A reader that finds a `txtvers` it does not know MUST NOT act on the record (no loop check), but MAY show it.
 

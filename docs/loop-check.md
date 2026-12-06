@@ -77,7 +77,7 @@ Two frequencies **overlap** when they are less than 12.5 kHz apart. Check both d
 - your `tx` (and `pocsagtx`) against their `rx`
 - their `tx` (and `pocsagtx`) against your `rx`
 
-Only stations with `rf=on` or `rf=starting` count: one that is `held`, `off` or `fault` is not on the air. POCSAG is transmit only: it never counts as received.
+Only stations with `rf=on` or `rf=starting` count: one that is `held`, `off` or `fault` is not on the air. Leave out any mode listed in `heldmodes`: the station has stopped it. POCSAG is transmit only: it never counts as received.
 
 ## Step 2: would the receiver decode it?
 
@@ -119,7 +119,7 @@ A repeater that loses (to another repeater) warns its user and stays on the air,
 
 To compare times, turn the seconds into moments when the record arrives: joined at = time received − `joined`, started at = time received − `up`.
 
-The station that gives way publishes `rf=held`, with `heldby` naming the station it gave way to, tells its user which station it gave way to, and checks again when that station changes or leaves.
+The station that gives way stops only the modes that loop. If that is all of them, it publishes `rf=held`; if not, it stays `rf=on` and lists the stopped modes in `heldmodes`, so a DMR and System Fusion hotspot next to a DMR-only one keeps System Fusion. Either way it publishes `heldby` naming the station it gave way to, tells its user which station it gave way to, and checks again when that station changes or leaves.
 
 A station that loses power sends no goodbye, so the held station does not wait for one: it asks for the winner's record at least once a minute, and when two asks at least 10 seconds apart go unanswered, it treats the winner as gone. A dead winner frees the stations it held within about 90 seconds.
 
